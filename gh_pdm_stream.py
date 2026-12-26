@@ -140,7 +140,7 @@ def process_chunk(idx, rows, api, ulock, tarfname):
                 break
             except Exception as e:
                 print(f"  upload retry idx={idx} attempt={attempt}: {str(e)[:120]}", flush=True)
-                time.sleep(5 * (attempt + 1))
+                time.sleep(15 * (attempt + 1))
     tar_path.unlink(missing_ok=True)
     shutil.rmtree(wdir, ignore_errors=True)
     print(f"chunk {idx}: rows={len(manifest)} errs={n_err} uploaded={uploaded}", flush=True)

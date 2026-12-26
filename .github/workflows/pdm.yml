@@ -28,5 +28,5 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           JOB_INDEX: ${{ matrix.job }}
-          WORKERS: "4"
+          WORKERS: "1"
         run: python gh_pdm_stream.py
