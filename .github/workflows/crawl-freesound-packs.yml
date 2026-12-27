@@ -1,0 +1,35 @@
+name: crawl-freesound-packs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Install python deps
+        run: pip install -q requests soundfile numpy huggingface_hub==1.33.0
+      - name: Crawl Freesound packs (CC0 48k)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          FREESOUND_ACCESS_TOKEN: ${{ secrets.FREESOUND_ACCESS_TOKEN }}
+          JOB_INDEX: ${{ matrix.job }}
+          TOTAL_JOBS: "20"
+          MAX_PACKS: "25"
+        run: python gh_crawl_freesound_packs.py
