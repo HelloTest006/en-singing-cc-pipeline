@@ -24,6 +24,22 @@ def api(s, params, tries=8):
     return {}
 
 
+def find_field(obj, name):
+    if isinstance(obj, dict):
+        if obj.get("name") == name:
+            return obj.get("value")
+        for v in obj.values():
+            r = find_field(v, name)
+            if r is not None:
+                return r
+    elif isinstance(obj, list):
+        for x in obj:
+            r = find_field(x, name)
+            if r is not None:
+                return r
+    return None
+
+
 def main():
     job = int(os.environ.get("JOB_INDEX", "0"))
     njobs = int(os.environ.get("TOTAL_JOBS", "20"))
@@ -59,10 +75,14 @@ def main():
             for m in md:
                 if m.get("name") == "streams":
                     try:
-                        st = m["value"][0]["value"]
-                        for k in st:
-                            if k.get("name") == "audio_sample_rate":
-                                sr = int(k.get("value"))
+                        v = m.get("value")
+                        a = find_field(v, "audio_sample_rate")
+                        if a is not None:
+                            sr = int(float(a))
+                        else:
+                            tp = str(find_field(v, "type") or "").lower()
+                            if tp == "opus":
+                                sr = 48000
                     except Exception:
                         pass
                 if m.get("name") == "length":
@@ -70,6 +90,11 @@ def main():
                         length = float(m.get("value"))
                     except Exception:
                         pass
+            if length is None and vi.get("duration") is not None:
+                try:
+                    length = float(vi.get("duration"))
+                except Exception:
+                    pass
             out.append({"title": p.get("title"), "sr": sr, "duration": length,
                         "url": vi.get("url"), "mime": vi.get("mime"), "size": vi.get("size")})
         time.sleep(1.5)
