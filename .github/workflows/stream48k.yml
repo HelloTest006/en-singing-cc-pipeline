@@ -2,8 +2,6 @@ name: stream48k
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "30 */6 * * *"
 
 permissions:
   contents: read
