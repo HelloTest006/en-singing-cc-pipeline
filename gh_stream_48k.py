@@ -89,6 +89,16 @@ def process_chunk(ds, idx, rows, api, ulock, out_local, run_id):
                     fl.unlink(missing_ok=True)
                     n_err += 1
                     continue
+                src_sr = None
+                try:
+                    pr = subprocess.run(
+                        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                         "stream=sample_rate", "-of", "csv=p=0", url],
+                        capture_output=True, text=True, timeout=60,
+                    )
+                    src_sr = int(pr.stdout.strip().splitlines()[0].split(",")[0])
+                except Exception:
+                    src_sr = None
                 info = sf.info(str(fl))
                 dur = info.frames / info.samplerate if info.samplerate else 0
                 if dur <= 0:
@@ -121,6 +131,7 @@ def process_chunk(ds, idx, rows, api, ulock, out_local, run_id):
                     "lyrics_raw": "", "upload_date": r.get("date"), "tags": r.get("subject"),
                     "categories": None, "bpm": None, "ccplus": None, "view_count": None, "like_count": None,
                     "is_dup": False, "dup_of": None, "split": split_of(r.get("artist")),
+                    "src_sr": src_sr,
                 }
                 tf.add(str(fl), arcname=f"{sid}.flac")
                 data = json.dumps(row, ensure_ascii=False).encode("utf-8")
